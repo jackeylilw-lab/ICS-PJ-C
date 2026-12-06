@@ -1,0 +1,37 @@
+name: Y86-64 Edge Cases and Sanitizers
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: y86-edge-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  edge-tests:
+    name: Edge cases and memory safety
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build simulator
+        run: make cpu
+      - name: Run additional ISA and exception tests
+        run: python3 test_edges.py
+      - name: Build with address and undefined-behavior sanitizers
+        run: >-
+          clang -std=c11 -Wall -Wextra -Wpedantic -Werror -O1 -g
+          -fsanitize=address,undefined -fno-sanitize-recover=all
+          -fno-omit-frame-pointer -o /tmp/cpu-sanitized cpu.c cpu_common.c
+      - name: Run course tests with sanitizers
+        run: python3 test.py --bin /tmp/cpu-sanitized
+      - name: Run additional tests with sanitizers
+        run: python3 test_edges.py --bin /tmp/cpu-sanitized
