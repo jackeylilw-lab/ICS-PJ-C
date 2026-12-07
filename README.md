@@ -23,9 +23,12 @@
 make
 make test                 # 评测 cpu.c
 python3 test.py --bin ./cpu --save_mid
+python3 test_edges.py     # 额外的指令集与异常边界测试
 ```
 
 `--save_mid` 将输出保存在 `temp_answer/`，你可以观察。
+
+`test_edges.py` 使用 Python 任意精度整数核对 64 位运算和溢出，并检查条件传送与跳转、寄存器编码、取指和访存越界、栈指针别名、异常写回、嵌套调用及自修改代码。课程原有的评分脚本、测试输入与标准答案保持不变。
 
 ## 实验任务
 
